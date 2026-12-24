@@ -152,12 +152,13 @@ out-of-range release.
 
 ### Pin-bump PR lifecycle
 
-The `bump` job (weekly, on dispatch, and on a member's `member-released` dispatch) reuses
-**one** `bump-pins` branch and PR, rewritten wholesale each run, so don't hand-edit it. A PR
-opened with the repository `GITHUB_TOKEN` never auto-starts its `pull_request` run: GitHub
-holds it as `action_required` until a maintainer approves it. The job detects that, labels
-and comments on the PR, and fails, so an unapproved candidate turns the schedule red instead
-of going stale unnoticed.
+The `bump` job (weekly, when started by hand, and when a member releases) reuses **one** `bump-pins` branch and PR,
+rewritten each run, so don't hand-edit it. GitHub doesn't start checks for a PR opened with
+the repository `GITHUB_TOKEN`, so the job starts `verify` on that branch itself and the result
+shows on the PR. If it can't, it labels and comments on the PR and fails.
+
+Merge only once `verify` is green, and check that this README still fits the new versions:
+the job only changes the pins.
 
 While this bundle depends on core that hasn't been released, the repo variable
 `PROTOAGENT_REF` (e.g. `refs/pull/<n>/head`) points `verify` at that ref. Delete it once the

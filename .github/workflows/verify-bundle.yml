@@ -37,7 +37,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write # labeling the pin-bump PR (`gh pr edit --add-label`) rides the issues API
-  actions: read # `gh run list`, to detect the approval-required stall below
+  actions: write # start the check on the bump branch, and `gh run list` to see that it did
 
 jobs:
   verify:
@@ -66,7 +66,8 @@ jobs:
         run: uv run --no-sync python "$GITHUB_WORKSPACE/scripts/verify_bundle.py" "$GITHUB_WORKSPACE"
 
   bump:
-    if: github.event_name != 'pull_request'
+    # Not on the bump branch: the verify run this job starts there must not bump again.
+    if: github.event_name != 'pull_request' && github.ref_name != 'bump-pins'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -108,7 +109,7 @@ jobs:
       # exact commit SHA (`gh run list -c/--commit`) so the poll can only ever
       # see the run for THIS push, not whatever last happened to be on top of
       # the branch's run list.
-      - name: Flag the approval-required verify run
+      - name: Start the checks on the bump branch
         if: steps.check.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
