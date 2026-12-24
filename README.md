@@ -95,15 +95,35 @@ connection (`inherit_config: true` is the default).
 python -m server plugin install https://github.com/protoLabsAI/analyst-archetype
 ```
 
+Then install the data plugin's Python dependency (`duckdb`; the plugin install does not do
+this on a source or server install):
+
+```
+python -m server plugin install-deps data
+```
+
 Then enable the suggested list (`data, artifact, notes`) and set the data folder (below).
+
+### Dependencies for an agent you created
+
+Creating an agent from the picker or the API installs `duckdb` for you only on the desktop
+app. On a source or server install, do it once: open the new agent's **Plugins** page and
+click **Install deps** on the Data Analyst row. Or, from the protoAgent checkout:
+
+```
+python -m server workspace ls          # find the new agent's id
+PROTOAGENT_HOME=~/.protoagent/workspaces/<id> python -m server plugin install-deps data
+```
+
+(That path is for the default instance.)
 
 ## First run
 
 Every Analyst has **its own data folder**, `<agent workspace>/data` (data-plugin ≥ 0.1.4).
 It's created when the plugin loads and is always readable. On the desktop app it's
 `~/Library/Application Support/studio.protolabs.protoagent/workspaces/<id>/workspace/data`.
-Drop CSV, Excel, Parquet, JSON or SQLite files into it and ask. You don't need to configure
-anything.
+Drop CSV, Excel, Parquet, JSON or SQLite files into it and ask. Once `duckdb` is installed
+(above), you don't need to configure anything.
 
 So the set-up step's **Data folder** field is **optional**. Fill it in only to read data
 where it already lives. If nothing is there yet, the agent's first answer tells you to drop
